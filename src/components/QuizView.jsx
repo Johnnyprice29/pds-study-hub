@@ -60,6 +60,10 @@ export default function QuizView({
   const [selectedOptions, setSelectedOptions] = useState({});
   const [revealedCalc, setRevealedCalc] = useState({});
 
+  // Keep cards answered during the current filter view pinned on screen so they don't vanish
+  // before the user can see if they got them right and read the justification!
+  const [pinnedInFilter, setPinnedInFilter] = useState({});
+
   // Which note panels are currently open — intentionally resets when changing view/filters
   // so notes return hidden when coming back to a question!
   const [openNotes, setOpenNotes] = useState({});
@@ -76,9 +80,10 @@ export default function QuizView({
     setOpenNotes({});
   }, [initialCategory, categories]);
 
-  // Collapse open notes whenever the user changes category, exam, type, status or simulation
+  // Collapse open notes and unpin previously answered cards when switching filters/views
   useEffect(() => {
     setOpenNotes({});
+    setPinnedInFilter({});
   }, [category, exam, typeFilter, statusFilter, simIds]);
 
   // Base set (before statusFilter) used to compute live summary stats for the active category/exam/type
@@ -130,6 +135,7 @@ export default function QuizView({
 
   const filtered = useMemo(() => {
     let list = scopeList.filter((item) => {
+      if (pinnedInFilter[item.id]) return true;
       if (statusFilter === 'unanswered' && quizResults[item.id]) return false;
       if (statusFilter === 'wrong' && quizResults[item.id] !== 'wrong') return false;
       if (statusFilter === 'correct' && quizResults[item.id] !== 'correct') return false;
@@ -147,7 +153,7 @@ export default function QuizView({
       }
     }
     return list;
-  }, [scopeList, statusFilter, shuffleSeed, simIds, quizResults, sessionNotes]);
+  }, [scopeList, statusFilter, shuffleSeed, simIds, quizResults, sessionNotes, pinnedInFilter]);
 
   const startSimulation = () => {
     const pool = category === 'all'
@@ -168,6 +174,7 @@ export default function QuizView({
   const handleSelectOption = (quiz, opt) => {
     if (selectedOptions[quiz.id]) return;
     const isCorrect = opt === quiz.answer;
+    setPinnedInFilter((prev) => ({ ...prev, [quiz.id]: true }));
     setSelectedOptions((prev) => ({ ...prev, [quiz.id]: opt }));
     onRecordResult(quiz.id, isCorrect ? 'correct' : 'wrong');
   };
@@ -605,6 +612,7 @@ export default function QuizView({
                         <button
                           className="btn-rate-known"
                           onClick={() => {
+                            setPinnedInFilter((p) => ({ ...p, [quiz.id]: true }));
                             setRevealedCalc((p) => ({ ...p, [quiz.id]: 'graded-correct' }));
                             onRecordResult(quiz.id, 'correct');
                           }}
@@ -614,6 +622,7 @@ export default function QuizView({
                         <button
                           className="btn-rate-hard"
                           onClick={() => {
+                            setPinnedInFilter((p) => ({ ...p, [quiz.id]: true }));
                             setRevealedCalc((p) => ({ ...p, [quiz.id]: 'graded-wrong' }));
                             onRecordResult(quiz.id, 'wrong');
                           }}
