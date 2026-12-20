@@ -372,8 +372,9 @@ export default function ExamSimView({ quizzes, examBestScores, onSaveBestScore }
                   const chosen = answers[quiz.id];
                   const showCorrection =
                     submitted ||
-                    (immediateFeedback &&
-                      (quiz.type === 'calc' ? Boolean(calcState[quiz.id]) : Boolean(chosen)));
+                    (quiz.type === 'calc'
+                      ? Boolean(calcState[quiz.id])
+                      : immediateFeedback && Boolean(chosen));
 
                   const isCorrect =
                     quiz.type === 'calc'
