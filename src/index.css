@@ -670,7 +670,8 @@ button {
 .justification-text {
   font-size: 0.9rem;
   color: #cbd5e1;
-  line-height: 1.6;
+  line-height: 1.65;
+  white-space: pre-line;
 }
 
 .dup-note {
@@ -911,6 +912,72 @@ button {
 .note-textarea:focus {
   outline: none;
   border-color: #f59e0b;
+}
+
+/* Official 11-Exam Simulator */
+.option-btn.selected-pending {
+  border-color: var(--accent);
+  background: rgba(99, 102, 241, 0.22);
+  color: #e0e7ff;
+  font-weight: 600;
+}
+
+.exam-macro-section {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.exam-macro-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.exam-score-card {
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.exam-score-card.passed {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(17, 24, 39, 0.95));
+}
+
+.exam-score-card.failed {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(17, 24, 39, 0.95));
+}
+
+.exam-score-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.exam-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.exam-breakdown-item {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
 }
 
 @media (max-width: 680px) {

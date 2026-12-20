@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  ClipboardCheck,
   Cpu,
   Flame,
   HelpCircle,
@@ -17,6 +18,7 @@ import { RUST_FLASHCARDS } from './data/rust/flashcards.js';
 import { RUST_QUIZZES } from './data/rust/quizzes.js';
 import FlashcardsView from './components/FlashcardsView.jsx';
 import QuizView from './components/QuizView.jsx';
+import ExamSimView from './components/ExamSimView.jsx';
 
 const STORAGE_KEY = 'pds_study_hub_progress_v1';
 const LEGACY_STORAGE_KEY = 'os_study_hub_progress_v1';
@@ -56,7 +58,7 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    return { fcStatus: {}, quizResults: {} };
+    return { fcStatus: {}, quizResults: {}, examBestScores: {} };
   });
 
   // Session-only notes (automatically cleared when browser tab/session closes)
@@ -91,6 +93,20 @@ export default function App() {
   const switchSubject = (nextSubject) => {
     setSubject(nextSubject);
     setFocusCategory('all');
+    if (nextSubject === 'rust' && activeTab === 'examsim') {
+      setActiveTab('quiz');
+    }
+  };
+
+  const handleSaveExamBestScore = (examDate, score15) => {
+    setProgress((prev) => {
+      const currentBest = prev.examBestScores?.[examDate];
+      if (currentBest !== undefined && currentBest >= score15) return prev;
+      return {
+        ...prev,
+        examBestScores: { ...(prev.examBestScores || {}), [examDate]: score15 },
+      };
+    });
   };
 
   const handleRateFlashcard = (id, status) => {
@@ -117,8 +133,8 @@ export default function App() {
   };
 
   const handleReset = () => {
-    if (window.confirm('Vuoi azzerare tutti i progressi salvati (Flashcard, Quiz e Note)?')) {
-      setProgress({ fcStatus: {}, quizResults: {} });
+    if (window.confirm('Vuoi azzerare tutti i progressi salvati (Flashcard, Quiz, Simulazioni e Note)?')) {
+      setProgress({ fcStatus: {}, quizResults: {}, examBestScores: {} });
       setSessionNotes({});
     }
   };
@@ -193,6 +209,14 @@ export default function App() {
           >
             <LayoutGrid size={16} /> Categorie
           </button>
+          {subject === 'os' && (
+            <button
+              className={`nav-tab ${activeTab === 'examsim' ? 'active' : ''}`}
+              onClick={() => setActiveTab('examsim')}
+            >
+              <ClipboardCheck size={16} /> Simula Appello (11)
+            </button>
+          )}
         </nav>
 
         <div className="stats-strip">
@@ -234,6 +258,14 @@ export default function App() {
             fcStatus={progress.fcStatus}
             onRate={handleRateFlashcard}
             initialCategory={focusCategory}
+          />
+        )}
+
+        {activeTab === 'examsim' && subject === 'os' && (
+          <ExamSimView
+            quizzes={OS_QUIZZES}
+            examBestScores={progress.examBestScores || {}}
+            onSaveBestScore={handleSaveExamBestScore}
           />
         )}
 
